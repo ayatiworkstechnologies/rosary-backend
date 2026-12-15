@@ -497,40 +497,42 @@ def send_notification(
         unverified_email_recipient_count=0,
         completed_at=None if payload.send_email else now,
     )
-    db.add(batch)
-    db.flush()
-
-    if payload.send_in_app:
-        for parent_id in parent_ids:
-            db.add(
-                Notification(
-                    user_id=parent_id,
-                    title=payload.title.strip(),
-                    message=payload.message.strip(),
-                    notification_type=(
-                        "FEE_REMINDER"
-                        if payload.category == "FEE_REMINDER"
-                        else "ADMIN_ANNOUNCEMENT"
-                    ),
-                    is_read=False,
-                )
-            )
-
-    if payload.send_email:
-        for parent_id, email in email_preview.recipients:
-            db.add(
-                EmailDelivery(
-                    batch_id=batch.id,
-                    parent_user_id=parent_id,
-                    email=email,
-                    status="QUEUED",
-                    attempt_count=0,
-                    max_attempts=settings.max_attempts,
-                    next_attempt_at=now,
-                )
-            )
-
+    # A simultaneous request with the same key fails on the flush (unique key),
+    # so the recovery below has to cover the inserts as well as the commit.
     try:
+        db.add(batch)
+        db.flush()
+
+        if payload.send_in_app:
+            for parent_id in parent_ids:
+                db.add(
+                    Notification(
+                        user_id=parent_id,
+                        title=payload.title.strip(),
+                        message=payload.message.strip(),
+                        notification_type=(
+                            "FEE_REMINDER"
+                            if payload.category == "FEE_REMINDER"
+                            else "ADMIN_ANNOUNCEMENT"
+                        ),
+                        is_read=False,
+                    )
+                )
+
+        if payload.send_email:
+            for parent_id, email in email_preview.recipients:
+                db.add(
+                    EmailDelivery(
+                        batch_id=batch.id,
+                        parent_user_id=parent_id,
+                        email=email,
+                        status="QUEUED",
+                        attempt_count=0,
+                        max_attempts=settings.max_attempts,
+                        next_attempt_at=now,
+                    )
+                )
+
         db.commit()
         db.refresh(batch)
     except Exception:
