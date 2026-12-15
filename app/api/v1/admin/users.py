@@ -72,6 +72,58 @@ def get_user_or_404(
     return user
 
 
+def lock_user_for_access_removal(
+    db: Session,
+    user_id: int,
+    current_admin: User,
+    self_error: str,
+) -> User:
+    """Lock the target before its access is removed or its role changed.
+
+    Admins cannot remove their own access, and the acting admin must still
+    be an active admin once both rows are locked. Together these guarantee
+    that at least one active admin always remains, even when two admins try
+    to remove each other at the same moment.
+    """
+    if user_id == current_admin.id:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=self_error,
+        )
+
+    # Always lock in id order so two opposing requests cannot deadlock.
+    # populate_existing replaces the values read before the lock was held.
+    locked = {
+        row.id: row
+        for row in (
+            db.query(User)
+            .filter(User.id.in_([user_id, current_admin.id]))
+            .order_by(User.id)
+            .populate_existing()
+            .with_for_update()
+        )
+    }
+
+    acting = locked.get(current_admin.id)
+    if (
+        acting is None
+        or not acting.is_active
+        or acting.role.upper() != "ADMIN"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your admin access has been removed",
+        )
+
+    if user_id not in locked:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    return locked[user_id]
+
+
 # =========================================================
 # LINK CHECKS
 # =========================================================
@@ -486,11 +538,34 @@ def update_admin_user(
     user_id: int,
     payload: AdminUserUpdate,
     db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
 ):
     user = get_user_or_404(
         db,
         user_id,
     )
+
+    # -----------------------------------------------------
+    # ACCESS PROTECTION
+    # Runs first so a refused request changes nothing.
+    # -----------------------------------------------------
+
+    changes_role = (
+        payload.role is not None
+        and payload.role != user.role.upper()
+    )
+
+    if changes_role or payload.is_active is False:
+        user = lock_user_for_access_removal(
+            db,
+            user_id,
+            current_admin,
+            (
+                "You cannot change your own admin role"
+                if changes_role
+                else "You cannot deactivate your own account"
+            ),
+        )
 
     # -----------------------------------------------------
     # NAME
@@ -666,11 +741,20 @@ def update_admin_user_status(
     payload:
         AdminUserStatusUpdate,
     db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
 ):
-    user = get_user_or_404(
-        db,
-        user_id,
-    )
+    if payload.is_active:
+        user = get_user_or_404(
+            db,
+            user_id,
+        )
+    else:
+        user = lock_user_for_access_removal(
+            db,
+            user_id,
+            current_admin,
+            "You cannot deactivate your own account",
+        )
 
     user.is_active = (
         payload.is_active
@@ -724,10 +808,13 @@ def reset_admin_user_password(
 def delete_admin_user(
     user_id: int,
     db: Session = Depends(get_db),
+    current_admin: User = Depends(get_current_admin),
 ):
-    user = get_user_or_404(
+    user = lock_user_for_access_removal(
         db,
         user_id,
+        current_admin,
+        "You cannot delete your own account",
     )
 
     links = get_user_links(
