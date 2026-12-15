@@ -72,7 +72,7 @@ When test mode is enabled, a blank or invalid allowlist sends to nobody.
 
 ```env
 EMAIL_AUTOMATION_TEST_MODE=true
-EMAIL_HOMEWORK_TEST_RECIPIENTS=rubankumar@ayatiworks.com,msriramya333@gmail.com
+EMAIL_HOMEWORK_TEST_RECIPIENTS=parent.one@example.com,parent.two@example.com
 EMAIL_ATTENDANCE_TEST_RECIPIENTS=
 EMAIL_RESULTS_TEST_RECIPIENTS=
 EMAIL_CIRCULAR_TEST_RECIPIENTS=
