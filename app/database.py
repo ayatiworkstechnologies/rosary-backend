@@ -9,6 +9,9 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+# Handlers log full tracebacks. hide_parameters keeps bound values (names,
+# emails, password hashes) out of the SQLAlchemy errors inside them.
+
 if DATABASE_URL and DATABASE_URL.startswith("sqlite"):
     # In-memory SQLite is shared across threads via a single pooled
     # connection so the automated test suite (TestClient worker threads)
@@ -17,6 +20,7 @@ if DATABASE_URL and DATABASE_URL.startswith("sqlite"):
         engine = create_engine(
             DATABASE_URL,
             pool_pre_ping=True,
+            hide_parameters=True,
             connect_args={"check_same_thread": False},
             poolclass=StaticPool,
         )
@@ -34,6 +38,7 @@ if DATABASE_URL and DATABASE_URL.startswith("sqlite"):
         engine = create_engine(
             DATABASE_URL,
             pool_pre_ping=True,
+            hide_parameters=True,
             connect_args={"check_same_thread": False},
         )
 
@@ -46,7 +51,8 @@ if DATABASE_URL and DATABASE_URL.startswith("sqlite"):
 else:
     engine = create_engine(
         DATABASE_URL,
-        pool_pre_ping=True
+        pool_pre_ping=True,
+        hide_parameters=True,
     )
 
 SessionLocal = sessionmaker(

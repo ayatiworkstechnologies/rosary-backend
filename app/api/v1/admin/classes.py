@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from sqlalchemy import text
@@ -10,6 +12,8 @@ from app.schemas.admin_class import (
     AdminClassStatusUpdate,
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin/classes",
@@ -143,8 +147,8 @@ def get_classes(
             },
         }
 
-    except Exception as e:
-        print("Admin classes list error:", str(e))
+    except Exception:
+        logger.exception("Admin classes list error")
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -204,11 +208,8 @@ def get_class(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin class detail error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin class detail error")
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -320,13 +321,10 @@ def create_class(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin create class error:",
-            str(e),
-        )
+        logger.exception("Admin create class error")
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -451,13 +449,10 @@ def update_class(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin update class error:",
-            str(e),
-        )
+        logger.exception("Admin update class error")
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -537,13 +532,10 @@ def update_class_status(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin class status error:",
-            str(e),
-        )
+        logger.exception("Admin class status error")
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

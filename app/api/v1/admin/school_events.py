@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -23,6 +25,8 @@ from app.schemas.admin_school_event import (
     AdminSchoolEventStatusUpdate,
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin/calendar",
@@ -403,11 +407,8 @@ def get_admin_school_events(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin calendar list error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin calendar list error")
 
         raise HTTPException(
             status_code=500,
@@ -562,11 +563,8 @@ def get_admin_school_event(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin event detail error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin event detail error")
 
         raise HTTPException(
             status_code=500,
@@ -798,13 +796,10 @@ def create_admin_school_event(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Create school event error:",
-            str(e),
-        )
+        logger.exception("Create school event error")
 
         raise HTTPException(
             status_code=500,
@@ -963,13 +958,10 @@ def update_admin_school_event(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Update school event error:",
-            str(e),
-        )
+        logger.exception("Update school event error")
 
         raise HTTPException(
             status_code=500,
@@ -1063,13 +1055,10 @@ def update_admin_school_event_status(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "School event status error:",
-            str(e),
-        )
+        logger.exception("School event status error")
 
         raise HTTPException(
             status_code=500,
@@ -1142,13 +1131,10 @@ def delete_admin_school_event(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Delete school event error:",
-            str(e),
-        )
+        logger.exception("Delete school event error")
 
         raise HTTPException(
             status_code=500,

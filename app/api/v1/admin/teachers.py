@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -20,6 +22,8 @@ from app.schemas.admin_teacher import (
     AdminTeacherClassUpdate,
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin/teachers",
@@ -331,11 +335,8 @@ def get_admin_teachers(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin teachers list error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin teachers list error")
 
         raise HTTPException(
             status_code=500,
@@ -447,11 +448,8 @@ def get_admin_teacher(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin get teacher error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin get teacher error")
 
         raise HTTPException(
             status_code=500,
@@ -752,13 +750,10 @@ def create_admin_teacher(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin create teacher error:",
-            str(e),
-        )
+        logger.exception("Admin create teacher error")
 
         raise HTTPException(
             status_code=500,
@@ -1027,13 +1022,10 @@ def update_admin_teacher(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin update teacher error:",
-            str(e),
-        )
+        logger.exception("Admin update teacher error")
 
         raise HTTPException(
             status_code=500,
@@ -1100,13 +1092,10 @@ def update_admin_teacher_status(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Teacher status error:",
-            str(e),
-        )
+        logger.exception("Teacher status error")
 
         raise HTTPException(
             status_code=500,
@@ -1174,13 +1163,10 @@ def update_admin_teacher_password(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Teacher password error:",
-            str(e),
-        )
+        logger.exception("Teacher password error")
 
         raise HTTPException(
             status_code=500,
@@ -1292,11 +1278,8 @@ def get_admin_teacher_classes(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Get teacher classes error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Get teacher classes error")
 
         raise HTTPException(
             status_code=500,
@@ -1480,13 +1463,10 @@ def create_admin_teacher_class(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Assign teacher class error:",
-            str(e),
-        )
+        logger.exception("Assign teacher class error")
 
         raise HTTPException(
             status_code=500,
@@ -1643,13 +1623,10 @@ def update_admin_teacher_class(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Update teacher class error:",
-            str(e),
-        )
+        logger.exception("Update teacher class error")
 
         raise HTTPException(
             status_code=500,
@@ -1734,13 +1711,10 @@ def delete_admin_teacher_class(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Delete teacher class error:",
-            str(e),
-        )
+        logger.exception("Delete teacher class error")
 
         raise HTTPException(
             status_code=500,

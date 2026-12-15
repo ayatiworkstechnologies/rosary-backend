@@ -1,9 +1,13 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from app.database import get_db
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin/dashboard",
@@ -55,8 +59,8 @@ def get_dashboard_stats(
             },
         }
 
-    except Exception as e:
-        print("Dashboard stats error:", str(e))
+    except Exception:
+        logger.exception("Dashboard stats error")
 
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -27,6 +29,8 @@ from app.schemas.admin_circular import (
     AdminCircularStatusUpdate,
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin/circulars",
@@ -393,11 +397,8 @@ def get_admin_circulars(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin circular list error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin circular list error")
 
         raise HTTPException(
             status_code=500,
@@ -531,11 +532,8 @@ def get_admin_circular(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin circular detail error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin circular detail error")
 
         raise HTTPException(
             status_code=500,
@@ -767,13 +765,10 @@ def create_admin_circular(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Create circular error:",
-            str(e),
-        )
+        logger.exception("Create circular error")
 
         raise HTTPException(
             status_code=500,
@@ -896,13 +891,10 @@ def update_admin_circular(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Update circular error:",
-            str(e),
-        )
+        logger.exception("Update circular error")
 
         raise HTTPException(
             status_code=500,
@@ -993,13 +985,10 @@ def update_admin_circular_status(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Circular status error:",
-            str(e),
-        )
+        logger.exception("Circular status error")
 
         raise HTTPException(
             status_code=500,
@@ -1071,13 +1060,10 @@ def delete_admin_circular(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Delete circular error:",
-            str(e),
-        )
+        logger.exception("Delete circular error")
 
         raise HTTPException(
             status_code=500,

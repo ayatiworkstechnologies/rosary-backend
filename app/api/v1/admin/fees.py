@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 
 from fastapi import (
@@ -26,6 +27,8 @@ from app.schemas.admin_fee import (
     AdminFeeStatusUpdate,
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin/fees",
@@ -525,11 +528,8 @@ def get_admin_fees(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin fee list error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin fee list error")
 
         raise HTTPException(
             status_code=500,
@@ -724,11 +724,8 @@ def get_admin_fee(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin fee detail error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin fee detail error")
 
         raise HTTPException(
             status_code=500,
@@ -953,13 +950,10 @@ def create_admin_fee(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Create fee error:",
-            str(e),
-        )
+        logger.exception("Create fee error")
 
         raise HTTPException(
             status_code=500,
@@ -1105,13 +1099,10 @@ def update_admin_fee(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Update fee error:",
-            str(e),
-        )
+        logger.exception("Update fee error")
 
         raise HTTPException(
             status_code=500,
@@ -1331,13 +1322,10 @@ def update_admin_fee_payment(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Update fee payment error:",
-            str(e),
-        )
+        logger.exception("Update fee payment error")
 
         raise HTTPException(
             status_code=500,
@@ -1414,13 +1402,10 @@ def update_admin_fee_status(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Fee status update error:",
-            str(e),
-        )
+        logger.exception("Fee status update error")
 
         raise HTTPException(
             status_code=500,

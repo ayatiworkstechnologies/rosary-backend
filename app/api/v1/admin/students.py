@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -18,6 +20,8 @@ from app.schemas.admin_student import (
     AdminStudentStatusUpdate,
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin/students",
@@ -289,11 +293,8 @@ def get_students(
             },
         }
 
-    except Exception as e:
-        print(
-            "Admin students list error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin students list error")
 
         raise HTTPException(
             status_code=500,
@@ -403,11 +404,8 @@ def get_student(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin student detail error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin student detail error")
 
         raise HTTPException(
             status_code=500,
@@ -742,13 +740,10 @@ def create_student(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin student create error:",
-            str(e),
-        )
+        logger.exception("Admin student create error")
 
         raise HTTPException(
             status_code=500,
@@ -1063,13 +1058,10 @@ def update_student(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin student update error:",
-            str(e),
-        )
+        logger.exception("Admin student update error")
 
         raise HTTPException(
             status_code=500,
@@ -1160,13 +1152,10 @@ def update_student_status(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin student status error:",
-            str(e),
-        )
+        logger.exception("Admin student status error")
 
         raise HTTPException(
             status_code=500,

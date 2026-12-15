@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -17,6 +19,8 @@ from app.schemas.admin_parent_link import (
 )
 from app.dependencies import get_current_admin
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin",
@@ -145,11 +149,8 @@ def get_admin_parents(
             "limit": limit,
         }
 
-    except Exception as e:
-        print(
-            "Admin parents error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin parents error")
 
         raise HTTPException(
             status_code=500,
@@ -513,11 +514,8 @@ def get_parent_links(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin parent links error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin parent links error")
 
         raise HTTPException(
             status_code=500,
@@ -596,11 +594,8 @@ def get_parent_link(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Parent link detail error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Parent link detail error")
 
         raise HTTPException(
             status_code=500,
@@ -780,13 +775,10 @@ def create_parent_link(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Create parent link error:",
-            str(e),
-        )
+        logger.exception("Create parent link error")
 
         raise HTTPException(
             status_code=500,
@@ -975,13 +967,10 @@ def update_parent_link(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Update parent link error:",
-            str(e),
-        )
+        logger.exception("Update parent link error")
 
         raise HTTPException(
             status_code=500,
@@ -1053,13 +1042,10 @@ def delete_parent_link(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Delete parent link error:",
-            str(e),
-        )
+        logger.exception("Delete parent link error")
 
         raise HTTPException(
             status_code=500,

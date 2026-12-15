@@ -1,6 +1,10 @@
+import logging
+
 from sqlalchemy.orm import Session
 
 from app.models.notification import Notification
+
+logger = logging.getLogger(__name__)
 
 
 def create_notification(
@@ -36,8 +40,8 @@ def _safe(fn, db: Session, label: str):
     """
     try:
         fn()
-    except Exception as exc:  # pragma: no cover - defensive only
-        print(f"{label} notification error:", str(exc))
+    except Exception:  # pragma: no cover - defensive only
+        logger.exception("%s notification error", label)
 
 
 def notify_teachers_of_class(

@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -19,6 +21,8 @@ from app.schemas.admin_parent import (
     AdminParentPasswordUpdate,
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/admin/parents",
@@ -346,11 +350,8 @@ def get_admin_parents(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin parents list error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin parents list error")
 
         raise HTTPException(
             status_code=500,
@@ -577,11 +578,8 @@ def get_admin_parent(
     except HTTPException:
         raise
 
-    except Exception as e:
-        print(
-            "Admin get parent error:",
-            str(e),
-        )
+    except Exception:
+        logger.exception("Admin get parent error")
 
         raise HTTPException(
             status_code=500,
@@ -841,13 +839,10 @@ def create_admin_parent(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin create parent error:",
-            str(e),
-        )
+        logger.exception("Admin create parent error")
 
         raise HTTPException(
             status_code=500,
@@ -1101,13 +1096,10 @@ def update_admin_parent(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Admin update parent error:",
-            str(e),
-        )
+        logger.exception("Admin update parent error")
 
         raise HTTPException(
             status_code=500,
@@ -1180,13 +1172,10 @@ def update_admin_parent_status(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Parent status error:",
-            str(e),
-        )
+        logger.exception("Parent status error")
 
         raise HTTPException(
             status_code=500,
@@ -1253,13 +1242,10 @@ def update_admin_parent_password(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Parent password error:",
-            str(e),
-        )
+        logger.exception("Parent password error")
 
         raise HTTPException(
             status_code=500,
@@ -1351,13 +1337,10 @@ def delete_admin_parent(
         db.rollback()
         raise
 
-    except Exception as e:
+    except Exception:
         db.rollback()
 
-        print(
-            "Delete parent error:",
-            str(e),
-        )
+        logger.exception("Delete parent error")
 
         raise HTTPException(
             status_code=500,
