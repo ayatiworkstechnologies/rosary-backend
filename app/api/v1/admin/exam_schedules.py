@@ -13,6 +13,7 @@ from app.models.exam import Exam
 from app.models.exam_schedule import ExamSchedule
 from app.models.school_class import SchoolClass
 
+from app.services.exam_schedule_rules import ensure_exam_date_in_window
 from app.services.notification_service import (
     notify_teachers_of_class,
 )
@@ -283,6 +284,8 @@ def create_exam_schedule(
             detail="Exam not found",
         )
 
+    ensure_exam_date_in_window(exam, payload.exam_date)
+
     school_class = (
         db.query(SchoolClass)
         .filter(
@@ -495,6 +498,14 @@ def update_exam_schedule(
                 status.HTTP_404_NOT_FOUND,
             detail="Exam not found",
         )
+
+    # The admin form resubmits every field, so only a changed exam or date is
+    # checked. Schedules saved before this rule existed stay editable.
+    if (
+        final_exam_id != schedule.exam_id
+        or final_exam_date != schedule.exam_date
+    ):
+        ensure_exam_date_in_window(exam, final_exam_date)
 
     school_class = (
         db.query(SchoolClass)

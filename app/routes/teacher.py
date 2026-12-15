@@ -58,6 +58,7 @@ from app.schemas.teacher_exam_schedule import (
     TeacherExamScheduleUpdate,
 )
 
+from app.services.exam_schedule_rules import ensure_exam_date_in_window
 from app.services.notification_service import create_notification
 from app.services.automatic_email_service import (
     active_parent_ids_for_students,
@@ -2796,17 +2797,7 @@ def create_teacher_exam_schedule(
             detail="Exam not found",
         )
 
-    if exam.start_date and exam_date < exam.start_date:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Exam date cannot be before the examination start date",
-        )
-
-    if exam.end_date and exam_date > exam.end_date:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Exam date cannot be after the examination end date",
-        )
+    ensure_exam_date_in_window(exam, exam_date)
 
 
     # -----------------------------------------------------
@@ -3023,23 +3014,9 @@ def update_teacher_exam_schedule(
             .filter(Exam.id == schedule.exam_id)
             .first()
         )
-        proposed_date = updates["exam_date"]
 
-        if exam and exam.start_date and proposed_date < exam.start_date:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=(
-                    "Exam date cannot be before the examination start date"
-                ),
-            )
-
-        if exam and exam.end_date and proposed_date > exam.end_date:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=(
-                    "Exam date cannot be after the examination end date"
-                ),
-            )
+        if exam:
+            ensure_exam_date_in_window(exam, updates["exam_date"])
 
     for field, value in updates.items():
         setattr(schedule, field, value)
