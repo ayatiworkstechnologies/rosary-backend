@@ -470,7 +470,8 @@ def send_notification(
                 detail="No verified parent email recipients are eligible",
             )
 
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    # Store queue deadlines at whole UTC seconds for MySQL DATETIME(0).
+    now = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
     batch = EmailNotificationBatch(
         idempotency_key=idempotency_key,
         request_fingerprint=request_fingerprint,

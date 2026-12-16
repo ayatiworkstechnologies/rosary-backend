@@ -17,6 +17,7 @@ from app.models.email_notification import (
     EmailDelivery,
     EmailNotificationBatch,
     EmailSuppression,
+    utc_now_naive,
 )
 from app.models.user import User
 from app.services.email_templates import (
@@ -35,6 +36,20 @@ GENERIC_OPERATIONAL_MESSAGE = (
     "Please sign in to view the details securely.\n\n"
     "Rosary School Administration"
 )
+
+
+def _utc_second(value: datetime | None = None) -> datetime:
+    """Normalize an input to the naive UTC convention used by DATETIME."""
+    if value is None:
+        return utc_now_naive()
+    if value.tzinfo is not None:
+        value = value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+
+def _utc_storage_second(value: datetime) -> datetime:
+    """Floor scheduled values before MySQL DATETIME(0) can round them up."""
+    return _utc_second(value).replace(microsecond=0)
 
 
 def _bool_env(name: str, default: bool = False) -> bool:
@@ -498,6 +513,17 @@ def _delivery_recipient_is_eligible(
     """Re-check policy, suppression and account ownership before delivery."""
 
     parent = db.get(User, delivery.parent_user_id)
+    # Account recovery is a transactional message, but only a user with a
+    # previously verified address may receive it. It intentionally bypasses
+    # parent links and notification preferences.
+    if batch.target_type == "PASSWORD_RESET":
+        return bool(
+            parent
+            and parent.is_active
+            and parent.email_verified_at is not None
+            and parent.email
+            and normalize_email(parent.email) == delivery.email
+        ), parent
     if (
         parent is None
         or parent.role != "PARENT"
@@ -596,7 +622,7 @@ def process_email_queue(
     if not settings.enabled or not settings.provider_ready:
         return {"processed": 0, "sent": 0, "failed": 0, "retried": 0}
 
-    now = now or datetime.now(timezone.utc).replace(tzinfo=None)
+    now = _utc_second(now)
     stale_before = now - timedelta(seconds=settings.processing_timeout_seconds)
     stale = (
         db.query(EmailDelivery)
@@ -615,6 +641,7 @@ def process_email_queue(
             delivery.status = "RETRY"
             delivery.next_attempt_at = now
             delivery.last_error = "Recovered after interrupted worker attempt"
+        delivery.updated_at = now
         _refresh_batch_status(db, delivery.batch_id, now)
     if stale:
         db.commit()
@@ -646,6 +673,7 @@ def process_email_queue(
     for delivery in deliveries:
         delivery.status = "PROCESSING"
         delivery.attempt_count += 1
+        delivery.updated_at = now
         claimed_ids.append(delivery.id)
     db.commit()
 
@@ -681,6 +709,7 @@ def process_email_queue(
                 delivery.status = "FAILED"
                 delivery.next_attempt_at = None
                 delivery.last_error = "Recipient is no longer eligible for delivery"
+                delivery.updated_at = now
                 result["failed"] += 1
                 result["processed"] += 1
                 _refresh_batch_status(db, delivery.batch_id, now)
@@ -719,6 +748,7 @@ def process_email_queue(
             delivery.provider_message_id = provider_id
             delivery.last_error = None
             delivery.sent_at = now
+            delivery.updated_at = now
             result["sent"] += 1
         except Exception as exc:  # provider failures are persisted, not raised
             delivery.last_error = _safe_provider_error(
@@ -745,8 +775,13 @@ def process_email_queue(
                 backoff = settings.retry_base_seconds * (
                     2 ** (delivery.attempt_count - 1)
                 )
-                delivery.next_attempt_at = now + timedelta(seconds=backoff)
+                # MySQL DATETIME(0) rounds values; storing whole seconds avoids
+                # a newly queued retry appearing slightly in the future.
+                delivery.next_attempt_at = _utc_storage_second(
+                    now + timedelta(seconds=backoff)
+                )
                 result["retried"] += 1
+            delivery.updated_at = now
             logger.warning(
                 "email_delivery_failed %s",
                 {"delivery_id": delivery.id, "attempt": delivery.attempt_count,

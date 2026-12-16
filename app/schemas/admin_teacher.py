@@ -1,6 +1,12 @@
 from datetime import date
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
+
+from app.schemas.admin_student import validate_date_of_birth
+
+
+TeacherDateOfBirth = Annotated[date, AfterValidator(validate_date_of_birth)]
 
 
 class AdminTeacherCreate(BaseModel):
@@ -35,7 +41,7 @@ class AdminTeacherCreate(BaseModel):
         max_length=50,
     )
 
-    date_of_birth: date
+    date_of_birth: TeacherDateOfBirth
 
     gender: str | None = Field(
         default=None,
@@ -103,7 +109,7 @@ class AdminTeacherUpdate(BaseModel):
         max_length=50,
     )
 
-    date_of_birth: date
+    date_of_birth: TeacherDateOfBirth
 
     gender: str | None = Field(
         default=None,

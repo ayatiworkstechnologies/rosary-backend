@@ -44,7 +44,8 @@ def create_access_token(data: dict):
     )
 
     payload.update({
-        "exp": expire
+        "exp": expire,
+        "iat": datetime.now(timezone.utc),
     })
 
     return jwt.encode(

@@ -23,13 +23,22 @@ class TeacherExamScheduleCreate(BaseModel):
 
 
 class TeacherExamScheduleUpdate(BaseModel):
-    exam_date: date | None = None
+    # Omitted means unchanged; an explicit null would otherwise reach the
+    # date-window comparison and become a 500.
+    exam_date: date | None = Field(default=None, validate_default=False)
     start_time: time | None = None
     end_time: time | None = None
     room: str | None = Field(default=None, max_length=100)
     instructions: str | None = Field(default=None, max_length=500)
 
     model_config = ConfigDict(str_strip_whitespace=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_null_exam_date(cls, value):
+        if isinstance(value, dict) and "exam_date" in value and value["exam_date"] is None:
+            raise ValueError("exam_date cannot be null; omit it to leave it unchanged")
+        return value
 
     @model_validator(mode="after")
     def validate_times(self):

@@ -309,6 +309,11 @@ class TeacherWorkflowTests(ApiTestBase):
         )
         self.assertEqual(update.status_code, 200, update.text)
 
+        null_date = self.put(
+            f"/api/v1/teacher/exam-schedule/{sid}", tid, json={"exam_date": None}
+        )
+        self.assertEqual(null_date.status_code, 422, null_date.text)
+
         # schedule for a class the teacher is not assigned to
         foreign = dict(payload, class_id=self.ids["class_b"], subject="Science",
                        start_time="14:00", end_time="15:00")

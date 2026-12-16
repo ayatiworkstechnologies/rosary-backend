@@ -1,7 +1,12 @@
 import os
+import hashlib
+import logging
+import secrets
 import threading
 import time
 from collections import deque
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 
 from fastapi import (
     APIRouter,
@@ -20,11 +25,15 @@ from app.models.student import Student
 from app.models.parent_profile import ParentProfile
 from app.models.parent_student import ParentStudent
 from app.models.teacher_profile import TeacherProfile
+from app.models.password_reset import PasswordResetToken
+from app.models.email_notification import EmailDelivery, EmailNotificationBatch
 
 from app.schemas.auth import (
     LoginRequest,
     LoginResponse,
     UserResponse,
+    PasswordResetConfirm,
+    PasswordResetRequest,
 )
 
 from app.core.security import (
@@ -32,6 +41,7 @@ from app.core.security import (
     hash_password,
     create_access_token,
 )
+from app.services.parent_email_service import get_email_settings, normalize_email
 
 from app.dependencies import get_current_user
 
@@ -40,6 +50,7 @@ router = APIRouter(
     prefix="/api/v1/auth",
     tags=["Authentication"],
 )
+logger = logging.getLogger(__name__)
 
 
 # Login throttling is intentionally dependency-free so it is active in every
@@ -49,6 +60,111 @@ router = APIRouter(
 _login_attempts: dict[str, deque[float]] = {}
 _login_blocked_until: dict[str, float] = {}
 _login_attempt_lock = threading.Lock()
+_password_reset_requests: dict[str, deque[float]] = {}
+_password_reset_lock = threading.Lock()
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _token_digest(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _reset_request_allowed(request: Request) -> bool:
+    ip = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    window = _positive_int_env("PASSWORD_RESET_WINDOW_SECONDS", 3600)
+    maximum = _positive_int_env("PASSWORD_RESET_MAX_REQUESTS_PER_IP", 10)
+    with _password_reset_lock:
+        attempts = _password_reset_requests.setdefault(ip, deque())
+        while attempts and attempts[0] <= now - window:
+            attempts.popleft()
+        if len(attempts) >= maximum:
+            return False
+        attempts.append(now)
+    return True
+
+
+def _find_recovery_user(db: Session, identifier: str, role: str) -> User | None:
+    value = identifier.strip()
+    if role == "PARENT":
+        student = db.query(Student).filter(func.lower(Student.admission_no) == value.lower()).first()
+        if not student:
+            return None
+        return (db.query(User).join(ParentStudent, ParentStudent.parent_user_id == User.id)
+                .filter(ParentStudent.student_id == student.id, func.upper(User.role) == "PARENT")
+                .order_by(ParentStudent.id.asc()).first())
+    query = db.query(User).filter(func.upper(User.role) == role)
+    if role == "TEACHER":
+        query = query.outerjoin(TeacherProfile, TeacherProfile.user_id == User.id).filter(
+            or_(func.lower(User.username) == value.lower(), func.lower(User.email) == value.lower(), func.lower(TeacherProfile.employee_id) == value.lower())
+        )
+    else:
+        query = query.filter(or_(func.lower(User.username) == value.lower(), func.lower(User.email) == value.lower()))
+    return query.first()
+
+
+def _queue_password_reset_email(db: Session, user: User, raw_token: str) -> None:
+    settings = get_email_settings()
+    if not settings.enabled or not settings.provider_ready:
+        raise RuntimeError("Password recovery email delivery is unavailable")
+    reset_url = f"{settings.portal_url}/reset-password?token={quote(raw_token, safe='')}"
+    batch = EmailNotificationBatch(
+        idempotency_key=secrets.token_hex(32), request_fingerprint=secrets.token_hex(32),
+        target_type="PASSWORD_RESET", category="PASSWORD_RESET", recipient_policy="OPERATIONAL",
+        title="Reset your Rosary School password",
+        message=("A password reset was requested for your account. Use this one-time link within 30 minutes:\n" + reset_url + "\n\nIf you did not request this, you can ignore this email."),
+        send_in_app=False, send_email=True, status="QUEUED", parent_recipient_count=1,
+        email_recipient_count=1, verified_email_recipient_count=1,
+    )
+    db.add(batch)
+    db.flush()
+    db.add(EmailDelivery(batch_id=batch.id, parent_user_id=user.id, email=normalize_email(user.email)))
+
+
+@router.post("/password-reset/request", status_code=status.HTTP_202_ACCEPTED)
+def request_password_reset(payload: PasswordResetRequest, request: Request, db: Session = Depends(get_db)):
+    accepted = {"detail": "If an eligible account exists, a reset link will be sent shortly."}
+    if not _reset_request_allowed(request):
+        logger.warning("password_reset_request_rate_limited")
+        return accepted
+    user = _find_recovery_user(db, payload.identifier, payload.role)
+    if not user or not user.is_active or not user.email or user.email_verified_at is None:
+        logger.info("password_reset_request_not_eligible role=%s", payload.role)
+        return accepted
+    try:
+        normalize_email(user.email)
+        raw_token = secrets.token_urlsafe(32)
+        now = _utc_now()
+        db.query(PasswordResetToken).filter(PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None)).update({"used_at": now}, synchronize_session=False)
+        db.add(PasswordResetToken(user_id=user.id, token_hash=_token_digest(raw_token), expires_at=now + timedelta(minutes=_positive_int_env("PASSWORD_RESET_EXPIRE_MINUTES", 30))))
+        _queue_password_reset_email(db, user, raw_token)
+        db.commit()
+        logger.info("password_reset_requested user_id=%s role=%s", user.id, user.role)
+    except Exception:
+        db.rollback()
+        logger.exception("password_reset_request_delivery_unavailable")
+    return accepted
+
+
+@router.post("/password-reset/confirm")
+def confirm_password_reset(payload: PasswordResetConfirm, db: Session = Depends(get_db)):
+    now = _utc_now()
+    token = db.query(PasswordResetToken).filter(PasswordResetToken.token_hash == _token_digest(payload.token), PasswordResetToken.used_at.is_(None), PasswordResetToken.expires_at >= now).first()
+    if not token:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This reset link is invalid or has expired.")
+    user = db.get(User, token.user_id)
+    if not user or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This reset link is invalid or has expired.")
+    token.used_at = now
+    db.query(PasswordResetToken).filter(PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None)).update({"used_at": now}, synchronize_session=False)
+    user.password_hash = hash_password(payload.password)
+    user.auth_version += 1
+    db.commit()
+    logger.info("password_reset_completed user_id=%s role=%s", user.id, user.role)
+    return {"detail": "Your password has been reset. Please sign in."}
 
 
 def _positive_int_env(name: str, default: int) -> int:
@@ -457,6 +573,7 @@ def login(
             "sub": str(user.id),
             "role": user_role,
             "username": user.username,
+            "av": user.auth_version,
         }
     )
 

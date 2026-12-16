@@ -298,7 +298,9 @@ def queue_parent_event_email(
             "utf-8"
         )
     ).hexdigest()
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    # MySQL DATETIME(0) may round fractional seconds forward.  Queueing at a
+    # whole UTC second makes a new message due immediately on every server.
+    now = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
     has_recipients = bool(preview.recipients)
     batch = EmailNotificationBatch(
         idempotency_key=idempotency_key,

@@ -57,6 +57,7 @@ from app.models.email_notification import (
     EmailSuppression,
 )
 from app.models.email_verification import EmailVerificationToken
+from app.models.password_reset import PasswordResetToken
 # =========================================================
 # OPTIONAL EXPORT LIST
 # =========================================================
@@ -83,4 +84,5 @@ __all__ = [
     "EmailDelivery",
     "EmailSuppression",
     "EmailVerificationToken",
+    "PasswordResetToken",
 ]

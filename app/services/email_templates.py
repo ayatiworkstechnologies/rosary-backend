@@ -23,6 +23,7 @@ CATEGORY_TEMPLATES = {
     "FEE_PAYMENT": EmailCategoryTemplate("Fee payment update", "/parent/fees"),
     "ACCOUNT": EmailCategoryTemplate("Account update", "/parent/profile"),
     "EMAIL_VERIFICATION": EmailCategoryTemplate("Email verification", "/parent/profile"),
+    "PASSWORD_RESET": EmailCategoryTemplate("Password recovery", "/login"),
 }
 
 

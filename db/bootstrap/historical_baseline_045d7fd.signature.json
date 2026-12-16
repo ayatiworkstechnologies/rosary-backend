@@ -1,0 +1,2266 @@
+{
+  "attendance": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "student_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "attendance_date",
+        "nullable": false,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "status",
+        "nullable": false,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "remarks",
+        "nullable": true,
+        "type": "TEXT"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "marked_by",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "student_id"
+        ],
+        "name": "attendance_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "students"
+      },
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "attendance_ibfk_2",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      },
+      {
+        "constrained_columns": [
+          "marked_by"
+        ],
+        "name": "attendance_ibfk_3",
+        "options": {
+          "ondelete": "SET NULL"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "attendance_date"
+        ],
+        "name": "ix_attendance_attendance_date",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_attendance_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_attendance_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "student_id"
+        ],
+        "name": "ix_attendance_student_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "marked_by"
+        ],
+        "name": "marked_by",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "student_id",
+          "attendance_date"
+        ],
+        "name": "uq_student_attendance_date",
+        "type": "UNIQUE",
+        "unique": true
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "student_id",
+          "attendance_date"
+        ],
+        "duplicates_index": "uq_student_attendance_date",
+        "name": "uq_student_attendance_date"
+      }
+    ]
+  },
+  "circulars": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "title",
+        "nullable": false,
+        "type": "VARCHAR(250)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "category",
+        "nullable": false,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "description",
+        "nullable": true,
+        "type": "TEXT"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "published_date",
+        "nullable": false,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "audience",
+        "nullable": false,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "attachment_url",
+        "nullable": true,
+        "type": "VARCHAR(500)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "created_by",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": false,
+        "type": "TINYINT"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "circulars_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      },
+      {
+        "constrained_columns": [
+          "created_by"
+        ],
+        "name": "circulars_ibfk_2",
+        "options": {
+          "ondelete": "SET NULL"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "created_by"
+        ],
+        "name": "created_by",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "audience"
+        ],
+        "name": "ix_circulars_audience",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_circulars_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_circulars_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "published_date"
+        ],
+        "name": "ix_circulars_published_date",
+        "unique": false
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": []
+  },
+  "download_forms": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "title",
+        "nullable": false,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "category",
+        "nullable": false,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "description",
+        "nullable": true,
+        "type": "TEXT"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "audience",
+        "nullable": false,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "file_name",
+        "nullable": false,
+        "type": "VARCHAR(255)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "file_url",
+        "nullable": false,
+        "type": "VARCHAR(500)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "published_date",
+        "nullable": false,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": false,
+        "type": "TINYINT"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "download_forms_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "audience"
+        ],
+        "name": "ix_download_forms_audience",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "category"
+        ],
+        "name": "ix_download_forms_category",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_download_forms_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_download_forms_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "published_date"
+        ],
+        "name": "ix_download_forms_published_date",
+        "unique": false
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": []
+  },
+  "exam_schedules": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "exam_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "subject",
+        "nullable": false,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "exam_date",
+        "nullable": false,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "start_time",
+        "nullable": false,
+        "type": "TIME"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "end_time",
+        "nullable": false,
+        "type": "TIME"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "room",
+        "nullable": true,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "instructions",
+        "nullable": true,
+        "type": "VARCHAR(500)"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "exam_id"
+        ],
+        "name": "exam_schedules_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "exams"
+      },
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "exam_schedules_ibfk_2",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_exam_schedules_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "exam_date"
+        ],
+        "name": "ix_exam_schedules_exam_date",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "exam_id"
+        ],
+        "name": "ix_exam_schedules_exam_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_exam_schedules_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "exam_id",
+          "class_id",
+          "subject",
+          "exam_date"
+        ],
+        "name": "uq_exam_class_subject_date",
+        "type": "UNIQUE",
+        "unique": true
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "exam_id",
+          "class_id",
+          "subject",
+          "exam_date"
+        ],
+        "duplicates_index": "uq_exam_class_subject_date",
+        "name": "uq_exam_class_subject_date"
+      }
+    ]
+  },
+  "exams": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "name",
+        "nullable": false,
+        "type": "VARCHAR(150)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "academic_year",
+        "nullable": false,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "start_date",
+        "nullable": true,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "end_date",
+        "nullable": true,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": false,
+        "type": "TINYINT"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [],
+    "indexes": [
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_exams_id",
+        "unique": false
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": []
+  },
+  "homework": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "teacher_user_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "subject",
+        "nullable": false,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "title",
+        "nullable": false,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "description",
+        "nullable": true,
+        "type": "TEXT"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "assigned_date",
+        "nullable": false,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "due_date",
+        "nullable": false,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "attachment_url",
+        "nullable": true,
+        "type": "VARCHAR(500)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": false,
+        "type": "TINYINT"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "homework_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      },
+      {
+        "constrained_columns": [
+          "teacher_user_id"
+        ],
+        "name": "homework_ibfk_2",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_homework_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_homework_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "teacher_user_id"
+        ],
+        "name": "ix_homework_teacher_user_id",
+        "unique": false
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": []
+  },
+  "parent_profiles": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "user_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "phone",
+        "nullable": true,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "alternate_phone",
+        "nullable": true,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "occupation",
+        "nullable": true,
+        "type": "VARCHAR(150)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "address",
+        "nullable": true,
+        "type": "TEXT"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "city",
+        "nullable": true,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "state",
+        "nullable": true,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "pincode",
+        "nullable": true,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "profile_image_url",
+        "nullable": true,
+        "type": "VARCHAR(500)"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "user_id"
+        ],
+        "name": "parent_profiles_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_parent_profiles_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "user_id"
+        ],
+        "name": "ix_parent_profiles_user_id",
+        "type": "UNIQUE",
+        "unique": true
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "user_id"
+        ],
+        "duplicates_index": "ix_parent_profiles_user_id",
+        "name": "ix_parent_profiles_user_id"
+      }
+    ]
+  },
+  "parent_students": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "parent_user_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "student_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "relationship",
+        "nullable": true,
+        "type": "VARCHAR(50)"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "parent_user_id"
+        ],
+        "name": "parent_students_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      },
+      {
+        "constrained_columns": [
+          "student_id"
+        ],
+        "name": "parent_students_ibfk_2",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "students"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_parent_students_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "parent_user_id"
+        ],
+        "name": "ix_parent_students_parent_user_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "student_id"
+        ],
+        "name": "ix_parent_students_student_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "parent_user_id",
+          "student_id"
+        ],
+        "name": "uq_parent_student",
+        "type": "UNIQUE",
+        "unique": true
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "parent_user_id",
+          "student_id"
+        ],
+        "duplicates_index": "uq_parent_student",
+        "name": "uq_parent_student"
+      }
+    ]
+  },
+  "school_classes": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "name",
+        "nullable": false,
+        "type": "VARCHAR(50)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "section",
+        "nullable": false,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "academic_year",
+        "nullable": false,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": false,
+        "type": "TINYINT"
+      }
+    ],
+    "foreign": [],
+    "indexes": [
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_school_classes_id",
+        "unique": false
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": []
+  },
+  "school_events": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "title",
+        "nullable": false,
+        "type": "VARCHAR(250)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "event_type",
+        "nullable": false,
+        "type": "VARCHAR(50)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "description",
+        "nullable": true,
+        "type": "TEXT"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "start_date",
+        "nullable": false,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "end_date",
+        "nullable": true,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "start_time",
+        "nullable": true,
+        "type": "TIME"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "end_time",
+        "nullable": true,
+        "type": "TIME"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "location",
+        "nullable": true,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "audience",
+        "nullable": false,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "created_by",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": false,
+        "type": "TINYINT"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "school_events_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      },
+      {
+        "constrained_columns": [
+          "created_by"
+        ],
+        "name": "school_events_ibfk_2",
+        "options": {
+          "ondelete": "SET NULL"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "created_by"
+        ],
+        "name": "created_by",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "audience"
+        ],
+        "name": "ix_school_events_audience",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_school_events_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "event_type"
+        ],
+        "name": "ix_school_events_event_type",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_school_events_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "start_date"
+        ],
+        "name": "ix_school_events_start_date",
+        "unique": false
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": []
+  },
+  "student_fees": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "student_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "academic_year",
+        "nullable": false,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "fee_title",
+        "nullable": false,
+        "type": "VARCHAR(150)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "fee_type",
+        "nullable": false,
+        "type": "VARCHAR(50)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "amount",
+        "nullable": false,
+        "type": "DECIMAL(10, 2)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "paid_amount",
+        "nullable": false,
+        "type": "DECIMAL(10, 2)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "due_date",
+        "nullable": false,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "paid_date",
+        "nullable": true,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "receipt_no",
+        "nullable": true,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "payment_mode",
+        "nullable": true,
+        "type": "VARCHAR(50)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "remarks",
+        "nullable": true,
+        "type": "TEXT"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": false,
+        "type": "TINYINT"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "student_id"
+        ],
+        "name": "student_fees_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "students"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "academic_year"
+        ],
+        "name": "ix_student_fees_academic_year",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "due_date"
+        ],
+        "name": "ix_student_fees_due_date",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_student_fees_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "student_id"
+        ],
+        "name": "ix_student_fees_student_id",
+        "unique": false
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": []
+  },
+  "student_results": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "student_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "exam_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "teacher_user_id",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "subject",
+        "nullable": false,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "max_marks",
+        "nullable": false,
+        "type": "DECIMAL(6, 2)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "obtained_marks",
+        "nullable": true,
+        "type": "DECIMAL(6, 2)"
+      },
+      {
+        "autoincrement": null,
+        "default": "'PRESENT'",
+        "name": "result_status",
+        "nullable": false,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "grade",
+        "nullable": true,
+        "type": "VARCHAR(10)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "remarks",
+        "nullable": true,
+        "type": "TEXT"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "student_id"
+        ],
+        "name": "student_results_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "students"
+      },
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "student_results_ibfk_2",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      },
+      {
+        "constrained_columns": [
+          "exam_id"
+        ],
+        "name": "student_results_ibfk_3",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "exams"
+      },
+      {
+        "constrained_columns": [
+          "teacher_user_id"
+        ],
+        "name": "student_results_ibfk_4",
+        "options": {
+          "ondelete": "SET NULL"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_student_results_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "exam_id"
+        ],
+        "name": "ix_student_results_exam_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_student_results_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "student_id"
+        ],
+        "name": "ix_student_results_student_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "teacher_user_id"
+        ],
+        "name": "teacher_user_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "student_id",
+          "exam_id",
+          "subject"
+        ],
+        "name": "uq_student_exam_subject",
+        "type": "UNIQUE",
+        "unique": true
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "student_id",
+          "exam_id",
+          "subject"
+        ],
+        "duplicates_index": "uq_student_exam_subject",
+        "name": "uq_student_exam_subject"
+      }
+    ]
+  },
+  "students": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "admission_no",
+        "nullable": false,
+        "type": "VARCHAR(50)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "roll_no",
+        "nullable": true,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "full_name",
+        "nullable": false,
+        "type": "VARCHAR(150)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "date_of_birth",
+        "nullable": true,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "gender",
+        "nullable": true,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": false,
+        "type": "TINYINT"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "students_ibfk_1",
+        "options": {
+          "ondelete": "SET NULL"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "admission_no"
+        ],
+        "name": "ix_students_admission_no",
+        "type": "UNIQUE",
+        "unique": true
+      },
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_students_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_students_id",
+        "unique": false
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "admission_no"
+        ],
+        "duplicates_index": "ix_students_admission_no",
+        "name": "ix_students_admission_no"
+      }
+    ]
+  },
+  "teacher_classes": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "teacher_user_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "class_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "subject",
+        "nullable": true,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_class_teacher",
+        "nullable": false,
+        "type": "TINYINT"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "teacher_user_id"
+        ],
+        "name": "teacher_classes_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      },
+      {
+        "constrained_columns": [
+          "class_id"
+        ],
+        "name": "teacher_classes_ibfk_2",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "school_classes"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "class_id"
+        ],
+        "name": "ix_teacher_classes_class_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_teacher_classes_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "teacher_user_id"
+        ],
+        "name": "ix_teacher_classes_teacher_user_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "teacher_user_id",
+          "class_id",
+          "subject"
+        ],
+        "name": "uq_teacher_class_subject",
+        "type": "UNIQUE",
+        "unique": true
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "teacher_user_id",
+          "class_id",
+          "subject"
+        ],
+        "duplicates_index": "uq_teacher_class_subject",
+        "name": "uq_teacher_class_subject"
+      }
+    ]
+  },
+  "teacher_profiles": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "user_id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "employee_id",
+        "nullable": false,
+        "type": "VARCHAR(50)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "date_of_birth",
+        "nullable": true,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "gender",
+        "nullable": true,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "phone",
+        "nullable": true,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "designation",
+        "nullable": true,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "department",
+        "nullable": true,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "qualification",
+        "nullable": true,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "specialization",
+        "nullable": true,
+        "type": "VARCHAR(150)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "experience_years",
+        "nullable": true,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "joining_date",
+        "nullable": true,
+        "type": "DATE"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "profile_image_url",
+        "nullable": true,
+        "type": "VARCHAR(500)"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "updated_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [
+      {
+        "constrained_columns": [
+          "user_id"
+        ],
+        "name": "teacher_profiles_ibfk_1",
+        "options": {
+          "ondelete": "CASCADE"
+        },
+        "referred_columns": [
+          "id"
+        ],
+        "referred_schema": null,
+        "referred_table": "users"
+      }
+    ],
+    "indexes": [
+      {
+        "column_names": [
+          "employee_id"
+        ],
+        "name": "ix_teacher_profiles_employee_id",
+        "type": "UNIQUE",
+        "unique": true
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_teacher_profiles_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "user_id"
+        ],
+        "name": "ix_teacher_profiles_user_id",
+        "type": "UNIQUE",
+        "unique": true
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "employee_id"
+        ],
+        "duplicates_index": "ix_teacher_profiles_employee_id",
+        "name": "ix_teacher_profiles_employee_id"
+      },
+      {
+        "column_names": [
+          "user_id"
+        ],
+        "duplicates_index": "ix_teacher_profiles_user_id",
+        "name": "ix_teacher_profiles_user_id"
+      }
+    ]
+  },
+  "users": {
+    "columns": [
+      {
+        "autoincrement": true,
+        "default": null,
+        "name": "id",
+        "nullable": false,
+        "type": "INTEGER"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "name",
+        "nullable": false,
+        "type": "VARCHAR(150)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "username",
+        "nullable": false,
+        "type": "VARCHAR(100)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "email",
+        "nullable": true,
+        "type": "VARCHAR(150)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "password_hash",
+        "nullable": false,
+        "type": "VARCHAR(255)"
+      },
+      {
+        "autoincrement": null,
+        "default": null,
+        "name": "role",
+        "nullable": false,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "autoincrement": false,
+        "default": null,
+        "name": "is_active",
+        "nullable": true,
+        "type": "TINYINT"
+      },
+      {
+        "autoincrement": null,
+        "default": "CURRENT_TIMESTAMP",
+        "name": "created_at",
+        "nullable": true,
+        "type": "DATETIME"
+      }
+    ],
+    "foreign": [],
+    "indexes": [
+      {
+        "column_names": [
+          "email"
+        ],
+        "name": "ix_users_email",
+        "type": "UNIQUE",
+        "unique": true
+      },
+      {
+        "column_names": [
+          "id"
+        ],
+        "name": "ix_users_id",
+        "unique": false
+      },
+      {
+        "column_names": [
+          "username"
+        ],
+        "name": "ix_users_username",
+        "type": "UNIQUE",
+        "unique": true
+      }
+    ],
+    "pk": {
+      "constrained_columns": [
+        "id"
+      ],
+      "name": null
+    },
+    "unique": [
+      {
+        "column_names": [
+          "email"
+        ],
+        "duplicates_index": "ix_users_email",
+        "name": "ix_users_email"
+      },
+      {
+        "column_names": [
+          "username"
+        ],
+        "duplicates_index": "ix_users_username",
+        "name": "ix_users_username"
+      }
+    ]
+  }
+}
+

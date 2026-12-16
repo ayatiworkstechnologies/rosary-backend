@@ -10,6 +10,17 @@ from tests.api_base import ApiTestBase
 
 
 class AdminTeacherDobPasswordTests(ApiTestBase):
+    def test_future_date_of_birth_is_rejected(self):
+        response = self.post(
+            "/api/v1/admin/teachers",
+            self.tokens["admin"],
+            json={
+                "name": "Future Teacher", "username": "FUTURE_DOB",
+                "employee_id": "FUTURE-DOB", "date_of_birth": "2099-01-01",
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+
     def test_create_and_dob_update_generate_password_hash(self):
         create = self.post(
             "/api/v1/admin/teachers",

@@ -48,6 +48,10 @@ class User(Base):
         nullable=False
     )
 
+    # Incremented whenever credentials are reset so previously issued JWTs
+    # can be rejected without keeping server-side session records.
+    auth_version = Column(Integer, nullable=False, default=0, server_default="0")
+
     role = Column(
         String(30),
         nullable=False

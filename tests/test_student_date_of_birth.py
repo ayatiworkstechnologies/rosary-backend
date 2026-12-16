@@ -79,6 +79,19 @@ class StudentDateOfBirthTests(ApiTestBase):
         )
         self.assertEqual(resp.status_code, 200, resp.text)
 
+    def test_update_without_date_of_birth_preserves_existing_value(self):
+        payload, created = self.create("2015-06-01")
+        self.assertEqual(created.status_code, 201, created.text)
+        student_id = created.json()["data"]["id"]
+        response = self.put(
+            f"/api/v1/admin/students/{student_id}",
+            self.tokens["admin"],
+            json={key: value for key, value in payload.items() if key != "date_of_birth"},
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        with SessionLocal() as db:
+            self.assertEqual(db.get(Student, student_id).date_of_birth, date(2015, 6, 1))
+
     def test_range_error_message_is_readable(self):
         _, resp = self.create("2099-01-01")
         self.assertEqual(

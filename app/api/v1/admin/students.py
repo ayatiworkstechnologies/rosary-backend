@@ -773,6 +773,7 @@ def update_student(
                 """
                 SELECT
                     s.id,
+                    s.date_of_birth,
                     (
                         SELECT ps.parent_user_id
                         FROM parent_students AS ps
@@ -971,7 +972,7 @@ def update_student(
                     full_name,
 
                 "date_of_birth":
-                    payload.date_of_birth,
+                    payload.date_of_birth or student["date_of_birth"],
 
                 "gender":
                     gender,

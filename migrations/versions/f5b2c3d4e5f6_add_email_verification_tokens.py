@@ -62,10 +62,6 @@ def downgrade() -> None:
         table_name="email_verification_tokens",
     )
     op.drop_index(
-        op.f("ix_email_verification_tokens_token_hash"),
-        table_name="email_verification_tokens",
-    )
-    op.drop_index(
         op.f("ix_email_verification_tokens_user_id"),
         table_name="email_verification_tokens",
     )

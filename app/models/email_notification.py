@@ -9,8 +9,14 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.sql import func
+from datetime import datetime, timezone
 
 from app.database import Base
+
+
+def utc_now_naive() -> datetime:
+    """UTC instant for DATETIME columns (which do not retain tzinfo on MySQL)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class EmailNotificationBatch(Base):
@@ -43,7 +49,9 @@ class EmailNotificationBatch(Base):
     suppressed_email_count = Column(Integer, nullable=False, default=0)
     verified_email_recipient_count = Column(Integer, nullable=False, default=0)
     unverified_email_recipient_count = Column(Integer, nullable=False, default=0)
-    created_at = Column(DateTime, nullable=False, server_default=func.now())
+    # These queue timestamps must share the worker's UTC semantics.  MySQL's
+    # NOW() follows the server/session time zone and is unsafe for leases.
+    created_at = Column(DateTime, nullable=False, default=utc_now_naive)
     completed_at = Column(DateTime, nullable=True)
 
 
@@ -70,12 +78,11 @@ class EmailDelivery(Base):
     next_attempt_at = Column(DateTime, nullable=True, index=True)
     last_error = Column(Text, nullable=True)
     provider_message_id = Column(String(255), nullable=True)
-    created_at = Column(DateTime, nullable=False, server_default=func.now())
+    created_at = Column(DateTime, nullable=False, default=utc_now_naive)
     updated_at = Column(
         DateTime,
         nullable=False,
-        server_default=func.now(),
-        onupdate=func.now(),
+        default=utc_now_naive,
     )
     sent_at = Column(DateTime, nullable=True)
 

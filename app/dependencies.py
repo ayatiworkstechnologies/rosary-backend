@@ -72,6 +72,15 @@ def get_current_user(
             detail="User account is inactive",
         )
 
+    # Tokens issued before the auth-version migration represent version zero;
+    # they remain valid until that account's next credential reset.
+    token_auth_version = payload.get("av", 0)
+    if token_auth_version != getattr(user, "auth_version", 0):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session has expired. Please sign in again.",
+        )
+
     return user
 
 def get_current_teacher(
